@@ -1,36 +1,205 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Resume Cannon - Git Ignore Configuration
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
+# ==========================================
+# ENVIRONMENT VARIABLES (NEVER COMMIT)
+# ==========================================
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+.env.*
 
-# testing
-/coverage
+# ==========================================
+# BUILD OUTPUT
+# ==========================================
+dist/
+build/
+out/
+.next/
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
+# ==========================================
+# DEPENDENCIES
+# ==========================================
+node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 
-# local env files
-.env*.local
-.env
+# Package manager locks (can be controversial, but including for consistency)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
 
-# vercel
-.vercel
+# ==========================================
+# RUNTIME DATA
+# ==========================================
+pids
+*.pid
+*.seed
+*.pid.lock
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# ==========================================
+# LOGS
+# ==========================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# ==========================================
+# EDITOR/IDE FILES
+# ==========================================
+# VSCode
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# WebStorm/IntelliJ
+.idea/
+*.swp
+*.swo
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*~
+*.swp
+*.swo
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# ==========================================
+# OPERATING SYSTEM FILES
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+
+# ==========================================
+# TEMPORARY FILES
+# ==========================================
+*.tmp
+*.temp
+.cache/
+.temp/
+temp/
+tmp/
+
+# ==========================================
+# SUPABASE LOCAL DEVELOPMENT
+# ==========================================
+# Supabase CLI generates these
+supabase/.branches
+supabase/.temp
+
+# ==========================================
+# NETLIFY
+# ==========================================
+.netlify/
+
+# ==========================================
+# TESTING
+# ==========================================
+coverage/
+*.lcov
+.nyc_output
+.coverage
+htmlcov/
+.pytest_cache/
+.coverage.*
+
+# ==========================================
+# SECURITY & SENSITIVE FILES
+# ==========================================
+# Never commit actual API keys or secrets
+config/secrets.json
+config/development.json
+config/production.json
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+
+# Stripe CLI
+.stripe-cli/
+
+# ==========================================
+# BACKUP FILES
+# ==========================================
+*.bak
+*.backup
+*_backup
+*.orig
+
+# ==========================================
+# DOCUMENTATION BUILD
+# ==========================================
+docs/_build/
+site/
+
+# ==========================================
+# MISCELLANEOUS
+# ==========================================
+*.tgz
+*.tar.gz
+*.zip
+*.rar
+
+# Runtime configuration that might contain sensitive info
+runtime-config.json
+
+# ==========================================
+# KEEP THESE FILES (EXCEPTIONS)
+# ==========================================
+# We want to keep example files
+!config/.env.example
+!examples/
+!.gitkeep
+
+# ==========================================
+# PROJECT SPECIFIC
+# ==========================================
+# If you add any build artifacts or temporary files specific to Resume Cannon

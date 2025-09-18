@@ -1,0 +1,112 @@
+{
+  "name": "resume-cannon",
+  "version": "1.0.0",
+  "description": "Professional resume mailing service - Upload your resume and have it printed and mailed to employers",
+  "main": "build.js",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js && npx http-server dist -p 3000 -o",
+    "start": "npx http-server dist -p 3000 -o",
+    "validate-env": "node -e \"require('./build.js').validateEnvironment()\"",
+    "clean": "rimraf dist",
+    "prebuild": "npm run clean",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "echo \"No linting configured yet\"",
+    "format": "echo \"No formatting configured yet\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/resumecannon.git"
+  },
+  "keywords": [
+    "resume",
+    "mailing",
+    "job-applications",
+    "printing-service",
+    "stripe",
+    "supabase",
+    "netlify"
+  ],
+  "author": {
+    "name": "Resume Cannon",
+    "email": "support@resumecannon.com",
+    "url": "https://resumecannon.com"
+  },
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "rimraf": "^5.0.0",
+    "http-server": "^14.1.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ],
+  "build": {
+    "source": "resume-cannon.html",
+    "output": "dist/index.html",
+    "envVars": [
+      "GATSBY_SUPABASE_URL",
+      "GATSBY_SUPABASE_ANON_KEY",
+      "GATSBY_STRIPE_PUBLIC_KEY"
+    ]
+  },
+  "netlify": {
+    "build": {
+      "command": "npm run build",
+      "publish": "dist"
+    },
+    "redirects": [
+      {
+        "from": "/*",
+        "to": "/index.html",
+        "status": 200
+      }
+    ]
+  },
+  "deployment": {
+    "platforms": {
+      "netlify": {
+        "envVars": {
+          "required": [
+            "GATSBY_SUPABASE_URL",
+            "GATSBY_SUPABASE_ANON_KEY",
+            "GATSBY_STRIPE_PUBLIC_KEY"
+          ],
+          "optional": []
+        },
+        "buildCommand": "npm run build",
+        "publishDir": "dist"
+      }
+    }
+  },
+  "services": {
+    "supabase": {
+      "url": "${GATSBY_SUPABASE_URL}",
+      "anonKey": "${GATSBY_SUPABASE_ANON_KEY}",
+      "tables": ["orders", "lob_tracking_events", "email_logs"],
+      "storage": ["resumes"]
+    },
+    "stripe": {
+      "publicKey": "${GATSBY_STRIPE_PUBLIC_KEY}",
+      "mode": "payment"
+    },
+    "integrations": {
+      "lob": {
+        "service": "printing-mailing",
+        "apiKey": "LOB_API_KEY"
+      },
+      "resend": {
+        "service": "email",
+        "apiKey": "RESEND_API_KEY"
+      }
+    }
+  }
+}

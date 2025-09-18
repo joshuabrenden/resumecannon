@@ -1,0 +1,70 @@
+[build]
+  command = "echo 'Static site deployment - no build required'"
+  publish = "."
+
+# Security headers for production
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Security headers
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    
+    # Content Security Policy
+    Content-Security-Policy = """
+      default-src 'self';
+      script-src 'self' 'unsafe-inline' https://js.stripe.com https://cdn.jsdelivr.net;
+      style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;
+      img-src 'self' data: https:;
+      connect-src 'self' https://api.stripe.com https://*.supabase.co https://api.resend.com;
+      font-src 'self' https://cdnjs.cloudflare.com;
+      frame-src https://js.stripe.com;
+      form-action 'self';
+      base-uri 'self';
+    """
+    
+    # HSTS (HTTP Strict Transport Security)
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+
+# Caching for static assets
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# API proxy to Supabase Edge Functions (for cleaner URLs)
+[[redirects]]
+  from = "/.netlify/functions/*"
+  to = "{{GATSBY_SUPABASE_URL}}/functions/v1/:splat"
+  status = 200
+  force = true
+  headers = {X-From = "Netlify"}
+
+# Prevent direct access to sensitive files
+[[redirects]]
+  from = "/.env*"
+  to = "/404.html"
+  status = 404
+
+[[redirects]]
+  from = "/config/*"
+  to = "/404.html"
+  status = 404
+
+# SPA fallback (future use if we convert to SPA)
+[[redirects]]
+  from = "/*"
+  to = "/resume-cannon.html"
+  status = 200

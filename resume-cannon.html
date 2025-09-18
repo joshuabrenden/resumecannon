@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Cannon - Professional Resume Mailing Service</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Stripe Elements -->
+    <script src="https://js.stripe.com/v3/"></script>
+    
+    <!-- Supabase Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.5;
+            color: #1a202c;
+            background: #ffffff;
+            min-height: 100vh;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .header h1 {
+            font-size: 2.75rem;
+            margin-bottom: 16px;
+            font-weight: 700;
+            color: #1a365d;
+            letter-spacing: -0.025em;
+        }
+
+        .header .tagline {
+            font-size: 1.125rem;
+            color: #4a5568;
+            font-weight: 400;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .trust-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 32px;
+            flex-wrap: wrap;
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #4a5568;
+            font-size: 0.875rem;
+        }
+
+        .trust-item i {
+            color: #22c55e;
+            font-size: 1rem;
+        }
+
+        .form-container {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            padding: 48px 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .form-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-header h2 {
+            font-size: 1.875rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .form-header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            line-height: 1.5;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .service-info {
+            background: #f7fafc;
+            padding: 32px;
+            margin: 32px 0;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .service-info h3 {
+            color: #2d3748;
+            margin-bottom: 16px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .service-info h3 i {
+            color: #3182ce;
+        }
+
+        .service-info ol {
+            margin-left: 20px;
+            counter-reset: step-counter;
+        }
+
+        .service-info li {
+            margin-bottom: 12px;
+            color: #4a5568;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .pricing {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 32px 0;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .pricing-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .pricing-header h3 {
+            color: #2d3748;
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .pricing-header p {
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .price-option {
+            text-align: center;
+            padding: 28px 24px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            position: relative;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .price-option:hover {
+            border-color: #3182ce;
+            box-shadow: 0 8px 25px rgba(49, 130, 206, 0.15);
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #ebf8ff 0%, #bee3f8 100%);
+        }
+
+        .price-option.selected {
+            border-color: #3182ce;
+            background: linear-gradient(135deg, #3182ce 0%, #2c5aa0 100%);
+            box-shadow: 0 8px 25px rgba(49, 130, 206, 0.4);
+            color: white;
+        }
+
+        .price-option.selected .price {
+            color: white;
+        }
+
+        .price-option.selected div:nth-child(2) {
+            color: white;
+        }
+
+        .price-option.selected small {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .price-option.selected::after {
+            content: '✓ Selected';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #22c55e;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .price-option .price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #3182ce;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .price-option div:nth-child(2) {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 6px;
+            font-size: 1.125rem;
+        }
+
+        .price-option small {
+            color: #718096;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .price-option .features {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .price-option .features ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .price-option .features li {
+            margin: 4px 0;
+        }
+
+        .price-option .features i {
+            margin-right: 6px;
+            font-size: 0.7rem;
+        }
+
+        .form-body {
+            padding: 48px 40px;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            color: #2d3748;
+            margin-bottom: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            color: #3182ce;
+            font-size: 1.125rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group.full-width {
+            flex: 100%;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 0.95rem;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            background: #ffffff;
+            color: #1a202c;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #9ca3af;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .file-upload {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 48px 32px;
+            text-align: center;
+            background: #f9fafb;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .file-upload:hover {
+            border-color: #3182ce;
+            background: #f0f9ff;
+        }
+
+        .file-upload.dragover {
+            border-color: #3182ce;
+            background: #dbeafe;
+        }
+
+        .file-upload i {
+            font-size: 2rem;
+            color: #9ca3af;
+            margin-bottom: 16px;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-text {
+            color: #495057;
+            font-size: 1.1rem;
+        }
+
+        .file-selected {
+            color: #28a745;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .payment-section {
+            background: #f7fafc;
+            padding: 32px;
+            border-radius: 8px;
+            margin: 32px 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+            padding: 12px 16px;
+            background: #f0fff4;
+            border-radius: 6px;
+            border: 1px solid #bbf7d0;
+            font-size: 0.875rem;
+            color: #166534;
+        }
+
+        .security-note i {
+            color: #22c55e;
+        }
+
+        .card-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .card-row .form-group:first-child {
+            flex: 2;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 32px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            margin-top: 32px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.has-error input,
+        .form-group.has-error textarea,
+        .form-group.has-error select {
+            border-color: #dc3545;
+        }
+
+        .form-group.has-error .error {
+            display: block;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #c3e6cb;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .card-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .pricing {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                max-width: 400px;
+            }
+
+            .trust-indicators {
+                gap: 24px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .form-body {
+                padding: 32px 24px;
+            }
+
+            .header h1 {
+                font-size: 2.25rem;
+            }
+
+            .form-header {
+                padding: 32px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Resume Cannon</h1>
+            <p class="tagline">Professional Resume Mailing Service - Trusted by job seekers nationwide</p>
+            <div class="trust-indicators">
+                <div class="trust-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Secure & Encrypted</span>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Same-Day Processing</span>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-award"></i>
+                    <span>Professional Quality</span>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-tracking-fast"></i>
+                    <span>Full Tracking</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="form-container">
+            <div class="form-header">
+                <div class="form-header-content">
+                    <h2>Get Your Resume Delivered Professionally</h2>
+                    <p>We handle the printing, packaging, and mailing of your resume to employers who require physical applications. Trusted by thousands of job seekers.</p>
+                </div>
+            </div>
+
+            <div class="service-info">
+                <h3><i class="fas fa-info-circle"></i> How It Works:</h3>
+                <ol>
+                    <li>Upload your resume and provide employer details</li>
+                    <li>We professionally print and package your materials</li>
+                    <li>Your resume is mailed directly to the employer</li>
+                    <li>You receive confirmation and tracking information</li>
+                </ol>
+            </div>
+
+            <div class="pricing-header">
+                <h3>Choose Your Service</h3>
+                <p>Select the mailing option that best fits your needs</p>
+            </div>
+            
+            <div class="pricing">
+                <div class="price-option" data-service="simple" data-price="6">
+                    <div class="price">$6</div>
+                    <div>Simple Mail</div>
+                    <small>Standard USPS delivery</small>
+                    <div class="features">
+                        <ul>
+                            <li><i class="fas fa-check"></i> Professional printing</li>
+                            <li><i class="fas fa-check"></i> Quality envelope</li>
+                            <li><i class="fas fa-check"></i> 3-5 business days</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="price-option" data-service="certified" data-price="9">
+                    <div class="price">$9</div>
+                    <div>Certified Mail</div>
+                    <small>With tracking & confirmation</small>
+                    <div class="features">
+                        <ul>
+                            <li><i class="fas fa-check"></i> Everything in Simple</li>
+                            <li><i class="fas fa-check"></i> USPS tracking number</li>
+                            <li><i class="fas fa-check"></i> Delivery confirmation</li>
+                            <li><i class="fas fa-check"></i> Signature required</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <form id="resumeForm" class="form-body">
+                <div class="form-section">
+                    <h3 class="section-title"><i class="fas fa-user"></i> Your Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name <span class="required">*</span></label>
+                            <input type="text" id="firstName" name="firstName" required>
+                            <div class="error">First name is required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name <span class="required">*</span></label>
+                            <input type="text" id="lastName" name="lastName" required>
+                            <div class="error">Last name is required</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email Address <span class="required">*</span></label>
+                            <input type="email" id="email" name="email" required>
+                            <div class="error">Valid email address is required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title"><i class="fas fa-home"></i> Your Return Address</h3>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="returnAddress1">Address Line 1 <span class="required">*</span></label>
+                            <input type="text" id="returnAddress1" name="returnAddress1" required>
+                            <div class="error">Address is required</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="returnAddress2">Address Line 2</label>
+                            <input type="text" id="returnAddress2" name="returnAddress2">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="returnCity">City <span class="required">*</span></label>
+                            <input type="text" id="returnCity" name="returnCity" required>
+                            <div class="error">City is required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="returnState">State <span class="required">*</span></label>
+                            <input type="text" id="returnState" name="returnState" required>
+                            <div class="error">State is required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="returnZip">ZIP Code <span class="required">*</span></label>
+                            <input type="text" id="returnZip" name="returnZip" required>
+                            <div class="error">ZIP code is required</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title"><i class="fas fa-building"></i> Employer Information</h3>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="companyName">Company Name <span class="required">*</span></label>
+                            <input type="text" id="companyName" name="companyName" required>
+                            <div class="error">Company name is required</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="employerAddress1">Address Line 1 <span class="required">*</span></label>
+                            <input type="text" id="employerAddress1" name="employerAddress1" required>
+                            <div class="error">Employer address is required</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="employerAddress2">Address Line 2</label>
+                            <input type="text" id="employerAddress2" name="employerAddress2">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="employerCity">City <span class="required">*</span></label>
+                            <input type="text" id="employerCity" name="employerCity" required>
+                            <div class="error">City is required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="employerState">State <span class="required">*</span></label>
+                            <input type="text" id="employerState" name="employerState" required>
+                            <div class="error">State is required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="employerZip">ZIP Code <span class="required">*</span></label>
+                            <input type="text" id="employerZip" name="employerZip" required>
+                            <div class="error">ZIP code is required</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="jobTitle">Job Title <span class="required">*</span></label>
+                            <input type="text" id="jobTitle" name="jobTitle" required>
+                            <div class="error">Job title is required</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="department">Department/Attention</label>
+                            <input type="text" id="department" name="department" placeholder="HR Department, Hiring Manager, etc.">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="additionalInfo">Additional Position Information</label>
+                            <textarea id="additionalInfo" name="additionalInfo" placeholder="Job reference number, specific requirements, cover letter notes, etc."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title"><i class="fas fa-upload"></i> Resume Upload</h3>
+                    <div class="form-group full-width">
+                        <div class="file-upload" id="fileUpload">
+                            <input type="file" id="resumeFile" name="resumeFile" accept=".pdf,.doc,.docx" required>
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <div class="file-upload-text">
+                                <strong>Click to upload or drag and drop your resume</strong><br>
+                                <small>Accepted formats: PDF, DOC, DOCX (Max 10MB)</small>
+                            </div>
+                            <div class="file-selected" id="fileSelected"></div>
+                        </div>
+                        <div class="error">Please upload your resume</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title"><i class="fas fa-shipping-fast"></i> Service Selection</h3>
+                    <div class="form-group full-width">
+                        <input type="hidden" id="selectedService" name="selectedService" value="">
+                        <input type="hidden" id="servicePrice" name="servicePrice" value="">
+                        <div class="error">Please select a service option</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title"><i class="fas fa-credit-card"></i> Payment Information</h3>
+                    <div class="payment-section">
+                        <div class="security-note">
+                            <i class="fas fa-lock"></i>
+                            <span>Your payment information is encrypted and secure. We never store your card details.</span>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="cardNumber">Card Number <span class="required">*</span></label>
+                                <input type="text" id="cardNumber" name="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                                <div class="error">Valid card number is required</div>
+                            </div>
+                        </div>
+                        <div class="card-row">
+                            <div class="form-group">
+                                <label for="expiryDate">Expiry Date <span class="required">*</span></label>
+                                <input type="text" id="expiryDate" name="expiryDate" placeholder="MM/YY" maxlength="5" required>
+                                <div class="error">Valid expiry date is required</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="cvv">CVV <span class="required">*</span></label>
+                                <input type="text" id="cvv" name="cvv" placeholder="123" maxlength="4" required>
+                                <div class="error">CVV is required</div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="billingAddress">Billing Address <span class="required">*</span></label>
+                                <input type="text" id="billingAddress" name="billingAddress" required>
+                                <div class="error">Billing address is required</div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="billingCity">City <span class="required">*</span></label>
+                                <input type="text" id="billingCity" name="billingCity" required>
+                                <div class="error">City is required</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="billingState">State <span class="required">*</span></label>
+                                <input type="text" id="billingState" name="billingState" required>
+                                <div class="error">State is required</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="billingZip">ZIP Code <span class="required">*</span></label>
+                                <input type="text" id="billingZip" name="billingZip" required>
+                                <div class="error">ZIP code is required</div>
+                            </div>
+                        </div>
+                        <div id="totalPrice" style="font-size: 1.2rem; font-weight: bold; margin-top: 15px; text-align: center;">
+                            Total: $0.00
+                        </div>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Processing your order...</p>
+                </div>
+
+                <div class="success-message" id="successMessage">
+                    <h3>Order Submitted Successfully!</h3>
+                    <p>Thank you for using Resume Cannon. You will receive a confirmation email shortly with tracking information.</p>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i> Submit Order & Process Payment
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Environment Configuration (injected during build)
+        const CONFIG = {
+            SUPABASE_URL: '{{GATSBY_SUPABASE_URL}}',
+            SUPABASE_ANON_KEY: '{{GATSBY_SUPABASE_ANON_KEY}}',
+            STRIPE_PUBLIC_KEY: '{{GATSBY_STRIPE_PUBLIC_KEY}}'
+        };
+
+        // Initialize services
+        const { createClient } = supabase;
+        const supabaseClient = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+        const stripe = Stripe(CONFIG.STRIPE_PUBLIC_KEY);
+        
+        // Global variables
+        let selectedServiceData = {};
+        let currentPaymentIntent = null;
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeServiceSelection();
+            initializeFileUpload();
+            initializeFormValidation();
+            initializePaymentFormatting();
+        });
+
+        // Service selection functionality
+        function initializeServiceSelection() {
+            const priceOptions = document.querySelectorAll('.price-option');
+            const selectedServiceInput = document.getElementById('selectedService');
+            const servicePriceInput = document.getElementById('servicePrice');
+            const totalPriceElement = document.getElementById('totalPrice');
+
+            priceOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selected class from all options
+                    priceOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Update form data
+                    const service = this.getAttribute('data-service');
+                    const price = this.getAttribute('data-price');
+                    
+                    selectedServiceData = { service, price };
+                    selectedServiceInput.value = service;
+                    servicePriceInput.value = price;
+                    
+                    // Update total price display
+                    totalPriceElement.textContent = `Total: $${price}.00`;
+                    
+                    // Clear any previous error
+                    clearFieldError(selectedServiceInput.parentElement);
+                });
+            });
+        }
+
+        // File upload functionality
+        function initializeFileUpload() {
+            const fileUpload = document.getElementById('fileUpload');
+            const fileInput = document.getElementById('resumeFile');
+            const fileSelected = document.getElementById('fileSelected');
+
+            // Click to upload
+            fileUpload.addEventListener('click', () => fileInput.click());
+
+            // File selection handler
+            fileInput.addEventListener('change', function(e) {
+                handleFileSelection(e.target.files[0]);
+            });
+
+            // Drag and drop functionality
+            fileUpload.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+
+            fileUpload.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+            });
+
+            fileUpload.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileSelection(files[0]);
+                }
+            });
+
+            function handleFileSelection(file) {
+                if (!file) return;
+
+                // Validate file type
+                const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                if (!allowedTypes.includes(file.type)) {
+                    showFieldError(fileInput.parentElement, 'Please upload a PDF, DOC, or DOCX file');
+                    return;
+                }
+
+                // Validate file size (10MB limit)
+                if (file.size > 10 * 1024 * 1024) {
+                    showFieldError(fileInput.parentElement, 'File size must be less than 10MB');
+                    return;
+                }
+
+                // File is valid
+                fileSelected.textContent = `Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+                clearFieldError(fileInput.parentElement);
+
+                // TODO: Upload file to storage service (e.g., Supabase Storage)
+                // uploadFileToStorage(file);
+            }
+        }
+
+        // Form validation
+        function initializeFormValidation() {
+            const form = document.getElementById('resumeForm');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (validateForm()) {
+                    submitForm();
+                }
+            });
+
+            // Real-time validation
+            const inputs = form.querySelectorAll('input[required], textarea[required]');
+            inputs.forEach(input => {
+                input.addEventListener('blur', () => validateField(input));
+                input.addEventListener('input', () => {
+                    if (input.parentElement.classList.contains('has-error')) {
+                        validateField(input);
+                    }
+                });
+            });
+        }
+
+        function validateForm() {
+            let isValid = true;
+            const form = document.getElementById('resumeForm');
+            
+            // Validate required fields
+            const requiredFields = form.querySelectorAll('input[required], textarea[required]');
+            requiredFields.forEach(field => {
+                if (!validateField(field)) {
+                    isValid = false;
+                }
+            });
+
+            // Validate service selection
+            if (!selectedServiceData.service) {
+                showFieldError(document.getElementById('selectedService').parentElement, 'Please select a service option');
+                isValid = false;
+            }
+
+            // Validate file upload
+            const fileInput = document.getElementById('resumeFile');
+            if (!fileInput.files.length) {
+                showFieldError(fileInput.parentElement, 'Please upload your resume');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function validateField(field) {
+            const value = field.value.trim();
+            const fieldType = field.type;
+            const fieldName = field.name;
+
+            // Clear previous error
+            clearFieldError(field.parentElement);
+
+            // Required field validation
+            if (field.hasAttribute('required') && !value) {
+                showFieldError(field.parentElement, `${getFieldLabel(field)} is required`);
+                return false;
+            }
+
+            // Email validation
+            if (fieldType === 'email' && value) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(value)) {
+                    showFieldError(field.parentElement, 'Please enter a valid email address');
+                    return false;
+                }
+            }
+
+            // Card number validation
+            if (fieldName === 'cardNumber' && value) {
+                const cardRegex = /^\d{4}\s\d{4}\s\d{4}\s\d{4}$/;
+                if (!cardRegex.test(value)) {
+                    showFieldError(field.parentElement, 'Please enter a valid card number');
+                    return false;
+                }
+            }
+
+            // Expiry date validation
+            if (fieldName === 'expiryDate' && value) {
+                const expiryRegex = /^(0[1-9]|1[0-2])\/\d{2}$/;
+                if (!expiryRegex.test(value)) {
+                    showFieldError(field.parentElement, 'Please enter expiry date as MM/YY');
+                    return false;
+                }
+            }
+
+            // CVV validation
+            if (fieldName === 'cvv' && value) {
+                const cvvRegex = /^\d{3,4}$/;
+                if (!cvvRegex.test(value)) {
+                    showFieldError(field.parentElement, 'Please enter a valid CVV');
+                    return false;
+                }
+            }
+
+            // ZIP code validation
+            if ((fieldName === 'returnZip' || fieldName === 'employerZip' || fieldName === 'billingZip') && value) {
+                const zipRegex = /^\d{5}(-\d{4})?$/;
+                if (!zipRegex.test(value)) {
+                    showFieldError(field.parentElement, 'Please enter a valid ZIP code');
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function showFieldError(fieldGroup, message) {
+            fieldGroup.classList.add('has-error');
+            const errorElement = fieldGroup.querySelector('.error');
+            if (errorElement) {
+                errorElement.textContent = message;
+            }
+        }
+
+        function clearFieldError(fieldGroup) {
+            fieldGroup.classList.remove('has-error');
+        }
+
+        function getFieldLabel(field) {
+            const label = field.parentElement.querySelector('label');
+            return label ? label.textContent.replace(' *', '') : field.name;
+        }
+
+        // Payment formatting
+        function initializePaymentFormatting() {
+            const cardNumberInput = document.getElementById('cardNumber');
+            const expiryDateInput = document.getElementById('expiryDate');
+
+            // Format card number
+            cardNumberInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                value = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+                e.target.value = value;
+            });
+
+            // Format expiry date
+            expiryDateInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length >= 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                }
+                e.target.value = value;
+            });
+
+            // Only allow numbers in CVV
+            document.getElementById('cvv').addEventListener('input', function(e) {
+                e.target.value = e.target.value.replace(/\D/g, '');
+            });
+        }
+
+        // Form submission
+        async function submitForm() {
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const successMessage = document.getElementById('successMessage');
+            const form = document.getElementById('resumeForm');
+
+            // Show loading state
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+
+            try {
+                // Collect form data
+                const formData = new FormData(form);
+                
+                // Add service selection data
+                formData.append('selectedService', selectedServiceData.service);
+                formData.append('servicePrice', selectedServiceData.price);
+
+                // Step 1: Create order in database
+                const orderData = await submitToDatabase(formData);
+                
+                // Step 2: Upload resume file
+                const resumeFile = formData.get('resumeFile');
+                if (resumeFile && resumeFile.size > 0) {
+                    const fileData = await uploadFileToStorage(resumeFile, orderData.id);
+                    await updateOrderWithFileInfo(orderData.id, fileData);
+                }
+
+                // Step 3: Create payment intent
+                const paymentResult = await createPaymentIntent(orderData);
+                currentPaymentIntent = paymentResult;
+
+                // Step 4: Show payment form (for now, we'll simulate successful payment)
+                // In a real implementation, you would show Stripe Elements here
+                // For demo purposes, we'll simulate a successful payment
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Note: Email confirmation and letter mailing will be triggered
+                // by Edge Functions via Stripe webhooks after successful payment
+
+                // Show success message
+                loading.style.display = 'none';
+                successMessage.style.display = 'block';
+                form.style.display = 'none';
+
+            } catch (error) {
+                console.error('Submission error:', error);
+                
+                // Hide loading
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+                
+                // Show error message
+                alert('There was an error processing your order. Please try again or contact support.');
+            }
+        }
+
+        // Backend integration functions (to be implemented)
+        
+        async function submitToDatabase(formData) {
+            try {
+                const orderData = {
+                    first_name: formData.get('firstName'),
+                    last_name: formData.get('lastName'),
+                    email: formData.get('email'),
+                    phone: formData.get('phone') || null,
+                    return_address: {
+                        line1: formData.get('returnAddress1'),
+                        line2: formData.get('returnAddress2') || null,
+                        city: formData.get('returnCity'),
+                        state: formData.get('returnState'),
+                        zip: formData.get('returnZip')
+                    },
+                    employer_address: {
+                        line1: formData.get('employerAddress1'),
+                        line2: formData.get('employerAddress2') || null,
+                        city: formData.get('employerCity'),
+                        state: formData.get('employerState'),
+                        zip: formData.get('employerZip')
+                    },
+                    company_name: formData.get('companyName'),
+                    job_title: formData.get('jobTitle'),
+                    department: formData.get('department') || null,
+                    additional_info: formData.get('additionalInfo') || null,
+                    service_type: selectedServiceData.type,
+                    service_price: selectedServiceData.price,
+                    status: 'pending',
+                    payment_status: 'pending'
+                };
+
+                const { data, error } = await supabaseClient
+                    .from('orders')
+                    .insert([orderData])
+                    .select();
+                
+                if (error) {
+                    console.error('Database error:', error);
+                    throw new Error(`Database submission failed: ${error.message}`);
+                }
+                
+                return data[0];
+            } catch (error) {
+                console.error('Database submission error:', error);
+                throw error;
+            }
+        }
+
+        async function createPaymentIntent(orderData) {
+            try {
+                const response = await fetch('/.netlify/functions/create-payment-intent', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        amount: selectedServiceData.price * 100, // Convert to cents
+                        orderData: orderData
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Payment intent creation failed: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error('Payment intent error:', error);
+                throw error;
+            }
+        }
+
+        async function processPayment(clientSecret, paymentMethod) {
+            try {
+                const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+                    payment_method: paymentMethod
+                });
+                
+                if (error) {
+                    console.error('Payment error:', error);
+                    throw new Error(`Payment failed: ${error.message}`);
+                }
+                
+                return paymentIntent;
+            } catch (error) {
+                console.error('Payment processing error:', error);
+                throw error;
+            }
+        }
+
+        // Note: Email confirmation and letter generation will be handled by Edge Functions
+        // These functions are called via webhooks after successful payment
+        
+        async function updateOrderWithFileInfo(orderId, fileData) {
+            try {
+                const { error } = await supabaseClient
+                    .from('orders')
+                    .update({
+                        resume_file_path: fileData.path,
+                        resume_file_url: fileData.fullPath
+                    })
+                    .eq('id', orderId);
+
+                if (error) {
+                    console.error('File info update error:', error);
+                    throw new Error(`File info update failed: ${error.message}`);
+                }
+            } catch (error) {
+                console.error('Update file info error:', error);
+                throw error;
+            }
+        }
+
+        async function uploadFileToStorage(file, orderId) {
+            try {
+                const fileName = `${orderId}/${file.name}`;
+                const { data, error } = await supabaseClient.storage
+                    .from('resumes')
+                    .upload(fileName, file, {
+                        cacheControl: '3600',
+                        upsert: false
+                    });
+                
+                if (error) {
+                    console.error('File upload error:', error);
+                    throw new Error(`File upload failed: ${error.message}`);
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('Upload error:', error);
+                throw error;
+            }
+        }
+    </script>
+</body>
+</html>
